@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đấu Trường Toán Học: Khám Phá Trọng Tâm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Thư viện MathJax -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
+        };
+    </script>
+    <!-- Thư viện Confetti cho hiệu ứng chúc mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #0b0f19;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(76, 29, 149, 0.4), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(14, 165, 233, 0.4), transparent 25%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Hiệu ứng nền Toán học bay lơ lửng */
+        .math-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden;
+        }
+        .floating-math {
+            position: absolute;
+            color: rgba(56, 189, 248, 0.15);
+            font-weight: bold;
+            font-family: monospace;
+            user-select: none;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg) scale(1); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.5); opacity: 0; }
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 24px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 0 30px rgba(14, 165, 233, 0.15), inset 0 0 20px rgba(56, 189, 248, 0.05);
+        }
+
+        .btn-gamified {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            border: 1px solid #7dd3fc;
+            box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-gamified::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(45deg) translateX(-100%); transition: transform 0.6s ease;
+        }
+        .btn-gamified:hover::after { transform: rotate(45deg) translateX(100%); }
+        .btn-gamified:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.6);
+        }
+
+        .option-label {
+            transition: all 0.3s ease;
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            background: rgba(30, 41, 59, 0.6);
+            color: #cbd5e1;
+            position: relative;
+            overflow: hidden;
+        }
+        .option-label:hover {
+            border-color: #38bdf8;
+            background: rgba(14, 165, 233, 0.1);
+            transform: translateX(5px);
+        }
+        input[type="radio"]:checked + .option-label {
+            border-color: #a855f7;
+            background: rgba(168, 85, 247, 0.15);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+            color: #fff;
+            transform: translateX(10px);
+        }
+
+        .select-blank {
+            border: 2px dashed #0ea5e9;
+            padding: 4px 12px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.8);
+            color: #38bdf8;
+            font-weight: bold;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .select-blank:focus { border-style: solid; box-shadow: 0 0 15px rgba(14, 165, 233, 0.6); }
+        .select-blank option { background: #0f172a; color: #fff; }
+
+        /* Animations */
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
+        .floating { animation: float 5s ease-in-out infinite; }
+        
+        @keyframes pulse-neon { 0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); } 70% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); } }
+        .timer-danger { color: #f43f5e; text-shadow: 0 0 10px #f43f5e; animation: pulse-neon 1s infinite; border-radius: 50%; }
+
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .pop-in { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        .modal-overlay { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); z-index: 50; }
+        
+        .glow-text { text-shadow: 0 0 10px rgba(56, 189, 248, 0.8), 0 0 20px rgba(56, 189, 248, 0.4); }
+        .glow-text-purple { text-shadow: 0 0 10px rgba(168, 85, 247, 0.8), 0 0 20px rgba(168, 85, 247, 0.4); }
+        
+        .MathJax { color: #f8fafc !important; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+    <!-- Nền Toán học -->
+    <div class="math-bg" id="math-bg"></div>
+
+    <!-- MÀN HÌNH BẮT ĐẦU -->
+    <div id="start-screen" class="glass-panel w-full max-w-lg p-8 text-center floating">
+        <div class="mb-8">
+            <div class="w-24 h-24 mx-auto bg-gradient-to-tr from-cyan-500 to-purple-600 rounded-full flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(168,85,247,0.5)]">
+                <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.05 2.05L2.05 14.05a2.83 2.83 0 000 4l3.9 3.9a2.83 2.83 0 004 0l12-12m-6-6l6 6m-6-6a2.83 2.83 0 00-4 0l-12 12m16-16L18 4m-2 2l-2-2"></path></svg>
+            </div>
+            <h1 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 uppercase tracking-wider mb-2">Đấu Trường Toán Học</h1>
+            <h2 class="text-xl font-bold text-slate-300">Tính Chất Trọng Tâm Tam Giác</h2>
+            <p class="text-slate-400 mt-4 text-sm">Hãy vận dụng kiến thức Toán 7 để chinh phục 20 thử thách nhé!</p>
+        </div>
+        
+        <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-5 mb-6 text-left text-sm text-slate-300">
+            <p class="text-cyan-400 font-bold uppercase mb-2 text-xs tracking-wider">Luật Thử Thách:</p>
+            <ul class="list-disc pl-5 space-y-1">
+                <li>Trả lời đúng: <strong class="text-green-400">+1 Điểm XP</strong></li>
+                <li>Trả lời sai: <strong class="text-red-400">-1 Điểm XP</strong></li>
+                <li>Đạt <strong class="text-yellow-400">> 18 Điểm XP</strong> sẽ nhận Huy hiệu Vàng.</li>
+            </ul>
+        </div>
+
+        <input type="text" id="player-name" placeholder="Nhập tên Chiến binh..." class="w-full bg-slate-900 border-2 border-slate-700 text-white px-5 py-4 rounded-xl focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none mb-6 text-lg transition text-center font-bold shadow-inner">
+        <button onclick="startGame()" class="w-full btn-gamified text-white font-black text-lg py-4 rounded-xl">Bắt Đầu Chinh Phục 🚀</button>
+    </div>
+
+    <!-- MÀN HÌNH CHƠI GAME -->
+    <div id="game-screen" class="glass-panel w-full max-w-4xl p-6 hidden flex-col h-full max-h-[95vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="flex justify-between items-center border-b border-slate-700 pb-4 mb-4">
+            <div>
+                <p class="text-xs text-cyan-500 font-bold uppercase tracking-widest">Học Sinh</p>
+                <p id="display-name" class="text-lg font-black text-white glow-text">Tên</p>
+            </div>
+            <div class="text-center px-8 py-2 bg-slate-900/80 rounded-2xl border border-slate-700 shadow-inner transform hover:scale-105 transition">
+                <p class="text-xs text-purple-400 font-bold uppercase tracking-widest mb-1">Điểm XP</p>
+                <p id="display-score" class="text-3xl font-black text-green-400 glow-text-purple">0</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-pink-500 font-bold uppercase tracking-widest">Thời gian</p>
+                <div class="inline-block px-3 py-1 bg-slate-900 rounded-lg">
+                    <p id="display-timer" class="text-2xl font-black text-white">60s</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-800 rounded-full h-3 mb-6 border border-slate-700 overflow-hidden">
+            <div id="progress-bar" class="bg-gradient-to-r from-cyan-500 to-purple-500 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(168,85,247,0.5)]" style="width: 5%"></div>
+        </div>
+
+        <!-- Question Area -->
+        <div class="flex-grow flex flex-col md:flex-row gap-6">
+            <div class="w-full md:w-1/2 flex flex-col">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-black text-cyan-300 uppercase tracking-wide" id="question-number">Thử thách 1/20</h3>
+                    <button onclick="toggleHint()" class="text-xs bg-slate-800 text-yellow-400 border border-yellow-500/50 px-3 py-1.5 rounded-full hover:bg-slate-700 transition flex items-center shadow-lg">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Trợ giúp
+                    </button>
+                </div>
+                
+                <div id="hint-box" class="hidden bg-slate-800/90 border-l-4 border-yellow-400 p-4 mb-4 rounded-r-lg text-sm text-yellow-200 shadow-lg pop-in">
+                    Gợi ý hiển thị ở đây.
+                </div>
+
+                <div id="question-text" class="text-lg text-slate-200 mb-6 leading-relaxed font-medium">
+                    Nội dung câu hỏi sẽ được load vào đây.
+                </div>
+
+                <!-- Vùng chứa hình vẽ SVG -->
+                <div id="image-container" class="hidden mb-6 bg-slate-900/60 border border-slate-700 rounded-xl p-4 flex justify-center items-center shadow-inner">
+                    <!-- SVG -->
+                </div>
+            </div>
+
+            <!-- Options -->
+            <div id="options-container" class="w-full md:w-1/2 flex flex-col justify-center space-y-4">
+                <!-- Đáp án -->
+            </div>
+        </div>
+
+        <!-- Footer / Submit -->
+        <div class="mt-8 pt-4 border-t border-slate-700">
+            <button id="submit-btn" onclick="checkAnswer()" class="w-full btn-gamified text-white font-black text-xl py-4 rounded-xl uppercase tracking-widest shadow-[0_0_20px_rgba(14,165,233,0.3)]">Chốt Đáp Án</button>
+        </div>
+    </div>
+
+    <!-- MODAL PHẢN HỒI -->
+    <div id="feedback-modal" class="fixed inset-0 modal-overlay hidden flex items-center justify-center p-4">
+        <div class="glass-panel max-w-lg w-full p-8 transform scale-95 transition-transform duration-300 relative overflow-hidden" id="feedback-content">
+            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent w-full h-full animate-[slide_2s_infinite]"></div>
+            
+            <div class="text-center mb-6 relative z-10" id="feedback-icon"></div>
+            <h3 class="text-3xl font-black text-center mb-2 uppercase tracking-wide relative z-10" id="feedback-title">Tuyệt vời!</h3>
+            <p class="text-center text-slate-300 mb-6 text-lg font-bold relative z-10" id="feedback-message">+1 XP!</p>
+            
+            <div class="bg-slate-900/80 border border-cyan-500/30 p-5 rounded-xl mb-4 text-sm relative z-10">
+                <h4 class="font-bold text-cyan-400 mb-2 border-b border-cyan-800 pb-2 uppercase text-xs tracking-widest">Lời giải chi tiết:</h4>
+                <p id="feedback-solution" class="text-slate-200 leading-relaxed">Nội dung giải chi tiết...</p>
+            </div>
+
+            <div class="bg-slate-900/80 border border-purple-500/30 p-5 rounded-xl mb-8 text-sm relative z-10">
+                <h4 class="font-bold text-purple-400 mb-2 flex items-center uppercase text-xs tracking-widest border-b border-purple-800 pb-2">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    Lý thuyết SGK:
+                </h4>
+                <p id="feedback-theory" class="text-purple-200 italic">Lý thuyết tóm tắt...</p>
+            </div>
+
+            <button onclick="nextQuestion()" class="w-full bg-slate-100 hover:bg-white text-slate-900 font-black py-4 rounded-xl uppercase tracking-widest transition-colors relative z-10 shadow-[0_0_15px_rgba(255,255,255,0.3)]">Tiếp Tục</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH KẾT THÚC -->
+    <div id="end-screen" class="glass-panel w-full max-w-2xl p-10 hidden flex-col items-center floating">
+        <div class="w-20 h-20 mb-4 text-yellow-400">
+            <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 2a1 1 0 01.832.445l2.454 3.68 4.314.627a1 1 0 01.554 1.705l-3.12 3.04.736 4.298a1 1 0 01-1.45.1054L10 13.34l-3.86 2.03a1 1 0 01-1.45-1.054l.736-4.298-3.12-3.04a1 1 0 01.554-1.705l4.314-.627 2.454-3.68A1 1 0 0110 2z" clip-rule="evenodd"></path></svg>
+        </div>
+        <h1 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-600 mb-2 uppercase tracking-widest text-center">Hoàn Thành Bài Tập!</h1>
+        <p class="text-slate-300 mb-8 text-center text-lg font-medium" id="end-greeting">Làm tốt lắm!</p>
+        
+        <div class="bg-slate-900/80 p-8 rounded-3xl border border-slate-700 shadow-inner text-center w-full mb-8 relative overflow-hidden">
+            <div class="absolute -inset-1 bg-gradient-to-r from-cyan-500 to-purple-600 blur opacity-20"></div>
+            <p class="text-sm font-bold text-cyan-500 uppercase tracking-widest mb-2 relative z-10">Tổng Điểm XP</p>
+            <div class="text-7xl font-black text-white glow-text mb-4 relative z-10" id="final-score">15</div>
+            <div id="badge-container" class="h-16 flex justify-center items-center relative z-10">
+                <!-- Chèn hiệu ứng huy hiệu -->
+            </div>
+        </div>
+
+        <div class="w-full bg-slate-900 border border-red-500/30 p-5 rounded-2xl mb-8" id="review-section">
+            <h3 class="font-bold text-red-400 mb-3 flex items-center uppercase text-sm tracking-wider border-b border-red-900/50 pb-2">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                Các kiến thức cần ôn tập lại:
+            </h3>
+            <ul id="wrong-topics-list" class="list-disc pl-6 text-slate-300 space-y-2 font-medium">
+                <!-- Danh sách kiến thức sai -->
+            </ul>
+        </div>
+
+        <div class="bg-gradient-to-r from-pink-600 to-purple-600 text-white p-5 rounded-2xl w-full text-center shadow-[0_0_20px_rgba(219,39,119,0.4)] animate-pulse">
+            <p class="font-black text-xl tracking-wider">📸 NỘP BÀI TẬP 📸</p>
+            <p class="text-sm mt-2 font-medium">Bạn hãy chụp ảnh toàn bộ màn hình này (thấy rõ Tên và Điểm số) để nộp bài lên hệ thống nhé!</p>
+        </div>
+    </div>
+
+    <script>
+        // TẠO NỀN TOÁN HỌC BAY LƠ LỬNG
+        function createFloatingMath() {
+            const bg = document.getElementById('math-bg');
+            const symbols = ['+', '-', '×', '÷', '=', '∑', 'π', '∆', 'G', 'x', 'y', '∠', '⊥', '∥'];
+            for (let i = 0; i < 30; i++) {
+                const span = document.createElement('span');
+                span.className = 'floating-math';
+                span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                span.style.left = `${Math.random() * 100}%`;
+                span.style.fontSize = `${Math.random() * 20 + 15}px`;
+                span.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                span.style.animationDelay = `${Math.random() * 5}s`;
+                bg.appendChild(span);
+            }
+        }
+        createFloatingMath();
+
+        // MẢNG CÁC ĐOẠN MÃ SVG TÙY BIẾN CHO TỪNG LOẠI TAM GIÁC
+        const svgs = {
+            // Tam giác nhọn lệch (Scalene Acute Triangle)
+            triangleScalene: `<svg viewBox="0 0 200 160" class="w-full h-48 drop-shadow-[0_0_8px_rgba(56,189,248,0.5)]">
+                <polygon points="80,20 20,140 180,140" fill="rgba(14, 165, 233, 0.15)" stroke="#0ea5e9" stroke-width="2.5"/>
+                <line x1="80" y1="20" x2="100" y2="140" stroke="#a855f7" stroke-width="2" stroke-dasharray="5,5"/>
+                <circle cx="93.3" cy="100" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>
+                <text x="80" y="15" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">A</text>
+                <text x="10" y="150" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">B</text>
+                <text x="190" y="150" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">C</text>
+                <text x="100" y="158" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">M</text>
+                <text x="110" y="105" fill="#fbbf24" font-weight="bold" font-size="16">G</text>
+                <path d="M55,145 L65,145 M135,145 L145,145" stroke="#94a3b8" stroke-width="1"/>
+                <text x="60" y="140" fill="#94a3b8" font-size="10">||</text>
+                <text x="140" y="140" fill="#94a3b8" font-size="10">||</text>
+            </svg>`,
+            
+            // Tam giác tù (Obtuse Triangle) - Góc tù tại F
+            triangleObtuse: `<svg viewBox="0 0 200 160" class="w-full h-48 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]">
+                <polygon points="180,20 20,140 130,140" fill="rgba(168, 85, 247, 0.15)" stroke="#a855f7" stroke-width="2.5"/>
+                <line x1="180" y1="20" x2="75" y2="140" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="5,5"/>
+                <circle cx="110" cy="100" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>
+                <text x="180" y="15" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">D</text>
+                <text x="10" y="150" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">E</text>
+                <text x="140" y="150" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">F</text>
+                <text x="75" y="158" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">I</text>
+                <text x="125" y="105" fill="#fbbf24" font-weight="bold" font-size="16">G</text>
+                <text x="155" y="60" fill="#f43f5e" font-size="14" font-weight="bold">8cm</text>
+            </svg>`,
+
+            // Tam giác vuông (Right Triangle) chuẩn xác góc vuông tại A
+            triangleRight: `<svg viewBox="0 0 200 160" class="w-full h-48 drop-shadow-[0_0_8px_rgba(56,189,248,0.5)]">
+                <polygon points="79,68 25,140 175,140" fill="rgba(14, 165, 233, 0.15)" stroke="#0ea5e9" stroke-width="2.5"/>
+                <polyline points="73,76 81,82 87,74" fill="none" stroke="#0ea5e9" stroke-width="2"/>
+                <line x1="79" y1="68" x2="100" y2="140" stroke="#a855f7" stroke-width="2" stroke-dasharray="5,5"/>
+                <circle cx="93" cy="116" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>
+                <text x="79" y="58" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">A</text>
+                <text x="15" y="150" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">B</text>
+                <text x="185" y="150" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">C</text>
+                <text x="100" y="158" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">M</text>
+                <text x="110" y="120" fill="#fbbf24" font-weight="bold" font-size="16">G</text>
+            </svg>`,
+
+            // Tam giác cân với 2 trung tuyến (Isosceles)
+            triangle2MediansIsosceles: `<svg viewBox="0 0 200 160" class="w-full h-48 drop-shadow-[0_0_8px_rgba(244,63,94,0.5)]">
+                <polygon points="100,20 30,140 170,140" fill="rgba(244, 63, 94, 0.15)" stroke="#f43f5e" stroke-width="2.5"/>
+                <line x1="30" y1="140" x2="135" y2="80" stroke="#0ea5e9" stroke-width="2"/>
+                <line x1="170" y1="140" x2="65" y2="80" stroke="#0ea5e9" stroke-width="2"/>
+                <circle cx="100" cy="100" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>
+                <text x="100" y="15" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">A</text>
+                <text x="20" y="150" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">B</text>
+                <text x="180" y="150" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">C</text>
+                <text x="145" y="75" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">D</text>
+                <text x="55" y="75" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">E</text>
+                <text x="100" y="120" fill="#fbbf24" font-weight="bold" font-size="16">G</text>
+            </svg>`,
+
+            // Tam giác nhọn với 2 trung tuyến vuông góc tại G (Perpendicular Medians)
+            triangle2MediansPerp: `<svg viewBox="0 0 200 160" class="w-full h-48 drop-shadow-[0_0_8px_rgba(244,63,94,0.5)]">
+                <polygon points="100,10 61.6,118.8 138.4,141.2" fill="rgba(244, 63, 94, 0.15)" stroke="#f43f5e" stroke-width="2.5"/>
+                <polyline points="95.2,93.6 98.8,98.4 103.6,94.8" fill="none" stroke="#f43f5e" stroke-width="2"/>
+                <line x1="61.6" y1="118.8" x2="119.2" y2="75.6" stroke="#0ea5e9" stroke-width="2"/>
+                <line x1="138.4" y1="141.2" x2="80.8" y2="64.4" stroke="#0ea5e9" stroke-width="2"/>
+                <circle cx="100" cy="90" r="5" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>
+                <text x="100" y="5" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">A</text>
+                <text x="50" y="130" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">B</text>
+                <text x="150" y="150" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">C</text>
+                <text x="130" y="70" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">D</text>
+                <text x="70" y="60" fill="#e2e8f0" text-anchor="middle" font-weight="bold" font-size="14">E</text>
+                <text x="100" y="110" fill="#fbbf24" font-weight="bold" font-size="16">G</text>
+            </svg>`
+        };
+
+        // CƠ SỞ DỮ LIỆU CÂU HỎI
+        const questions = [
+            // DỄ: NHẬN BIẾT (1-6)
+            {
+                type: "mcq", level: "Nhận biết",
+                question: "Đoạn thẳng nối từ đỉnh của một tam giác đến **trung điểm** của cạnh đối diện được gọi là gì?",
+                options: ["Đường cao", "Đường phân giác", "Đường trung tuyến", "Đường trung trực"],
+                correct: 2, time: 45, topic: "Khái niệm đường trung tuyến",
+                hint: "Hãy chú ý đến từ khóa 'trung điểm'. Đường nào liên quan đến việc chia đôi cạnh đối diện?",
+                theory: "Đoạn thẳng AM nối đỉnh A của tam giác ABC với trung điểm M của cạnh đối diện BC gọi là đường trung tuyến của tam giác ABC.",
+                solution: "Đoạn thẳng nối đỉnh và trung điểm cạnh đối diện được định nghĩa là **đường trung tuyến**."
+            },
+            {
+                type: "mcq", level: "Nhận biết",
+                question: "Mỗi tam giác có bao nhiêu đường trung tuyến?",
+                options: ["1 đường", "2 đường", "3 đường", "Vô số đường"],
+                correct: 2, time: 30, topic: "Số lượng đường trung tuyến",
+                hint: "Tam giác có 3 đỉnh và 3 cạnh. Từ mỗi đỉnh ta kẻ được mấy đường đến trung điểm cạnh đối diện?",
+                theory: "Mỗi tam giác có 3 đường trung tuyến xuất phát từ 3 đỉnh.",
+                solution: "Vì tam giác có 3 đỉnh, và tương ứng với mỗi đỉnh có 1 trung điểm ở cạnh đối diện, nên tam giác có đúng **3 đường trung tuyến**."
+            },
+            {
+                type: "mcq", level: "Nhận biết",
+                question: "Ba đường trung tuyến của một tam giác cùng đi qua một điểm. Điểm đó được gọi là gì của tam giác?",
+                options: ["Trực tâm", "Trọng tâm", "Tâm đường tròn nội tiếp", "Tâm đường tròn ngoại tiếp"],
+                correct: 1, time: 40, topic: "Khái niệm Trọng tâm",
+                hint: "Điểm này đóng vai trò quan trọng trong việc giữ cân bằng cho tam giác.",
+                theory: "Ba đường trung tuyến của một tam giác cùng đi qua một điểm. Điểm đó được gọi là trọng tâm của tam giác.",
+                solution: "Giao điểm của 3 đường trung tuyến được gọi là **Trọng tâm**."
+            },
+            {
+                type: "mcq", level: "Nhận biết",
+                question: "Trọng tâm của một tam giác luôn nằm ở vị trí nào so với tam giác đó?",
+                options: ["Nằm bên ngoài tam giác", "Nằm trên một cạnh của tam giác", "Nằm bên trong tam giác", "Có thể nằm trong hoặc ngoài tùy loại tam giác"],
+                correct: 2, time: 45, topic: "Vị trí trọng tâm",
+                hint: "Trọng tâm là điểm cân bằng khối lượng, vì vậy nó không thể nằm bên ngoài hình tam giác.",
+                theory: "Ba đường trung tuyến của tam giác luôn cắt nhau tại một điểm nằm bên trong tam giác.",
+                solution: "Khác với trực tâm hay tâm đường ngoại tiếp, **trọng tâm luôn nằm bên trong** tam giác dù đó là tam giác nhọn, vuông hay tù."
+            },
+            {
+                type: "mcq", level: "Nhận biết",
+                question: "Quan sát hình vẽ tam giác nhọn: Gọi $G$ là trọng tâm của $\\Delta ABC$, $AM$ là đường trung tuyến. Tỉ số $\\frac{AG}{AM}$ bằng bao nhiêu?",
+                imageSVG: svgs.triangleScalene,
+                options: ["$\\frac{1}{2}$", "$\\frac{1}{3}$", "$\\frac{2}{3}$", "$2$"],
+                correct: 2, time: 60, topic: "Tính chất tỉ lệ của trọng tâm (Khoảng cách từ đỉnh)",
+                hint: "Quan sát hình: Phần từ đỉnh $A$ đến $G$ dài hơn phần từ $G$ đến $M$. Nó chiếm bao nhiêu phần của toàn bộ $AM$?",
+                theory: "Trọng tâm cách mỗi đỉnh một khoảng bằng $\\frac{2}{3}$ độ dài đường trung tuyến đi qua đỉnh ấy.",
+                solution: "Theo tính chất, khoảng cách từ đỉnh $A$ đến trọng tâm $G$ bằng $\\frac{2}{3}$ độ dài toàn bộ trung tuyến $AM$."
+            },
+            {
+                type: "mcq", level: "Nhận biết",
+                question: "Dựa vào hình vẽ bên: Tỉ số $\\frac{GM}{AM}$ bằng bao nhiêu?",
+                imageSVG: svgs.triangleScalene,
+                options: ["$\\frac{1}{2}$", "$\\frac{1}{3}$", "$\\frac{2}{3}$", "$3$"],
+                correct: 1, time: 60, topic: "Tính chất tỉ lệ của trọng tâm (Khoảng cách đến cạnh)",
+                hint: "Nếu $AG$ đã chiếm $2/3$, thì đoạn ngắn còn lại $GM$ chiếm bao nhiêu phần của tổng chiều dài $AM$?",
+                theory: "Nếu $AM$ là trung tuyến và $G$ là trọng tâm thì $GM = AM - AG = \\frac{1}{3}AM$.",
+                solution: "Đoạn $GM$ là phần từ trọng tâm đến trung điểm, nó chiếm **$\\frac{1}{3}$** độ dài toàn bộ trung tuyến $AM$."
+            },
+            // TRUNG BÌNH: THÔNG HIỂU (7-13)
+            {
+                type: "mcq", level: "Thông hiểu",
+                question: "Cho $\\Delta ABC$ có trung tuyến $AM = 9\\text{ cm}$ và $G$ là trọng tâm. Khoảng cách $AG$ là:",
+                imageSVG: svgs.triangleScalene,
+                options: ["$3\\text{ cm}$", "$4.5\\text{ cm}$", "$6\\text{ cm}$", "$9\\text{ cm}$"],
+                correct: 2, time: 60, topic: "Tính toán độ dài",
+                hint: "Áp dụng công thức $AG = \\frac{2}{3} \\cdot AM$. Lấy $9$ chia $3$ rồi nhân $2$.",
+                theory: "Trọng tâm cách đỉnh bằng $2/3$ độ dài trung tuyến.",
+                solution: "$AG = \\frac{2}{3}AM = \\frac{2}{3} \\cdot 9 = 6\\text{ (cm)}$."
+            },
+            {
+                type: "mcq", level: "Thông hiểu",
+                question: "Cho $\\Delta ABC$ có trung tuyến $AM = 12\\text{ cm}$. Khoảng cách từ trọng tâm $G$ đến trung điểm $M$ là:",
+                imageSVG: svgs.triangleScalene,
+                options: ["$4\\text{ cm}$", "$6\\text{ cm}$", "$8\\text{ cm}$", "$3\\text{ cm}$"],
+                correct: 0, time: 60, topic: "Tính toán độ dài",
+                hint: "Khoảng cách từ trọng tâm đến trung điểm là $GM$. Tính $\\frac{1}{3}$ của $12$.",
+                theory: "Trọng tâm cách trung điểm bằng $1/3$ độ dài trung tuyến.",
+                solution: "$GM = \\frac{1}{3}AM = \\frac{1}{3} \\cdot 12 = 4\\text{ (cm)}$."
+            },
+            {
+                type: "mcq", level: "Thông hiểu",
+                question: "Cho tam giác tù $DEF$, trọng tâm $G$ nằm trên trung tuyến $DI$. Biết khoảng cách $DG = 8\\text{ cm}$. Độ dài toàn bộ tuyến $DI$ là:",
+                imageSVG: svgs.triangleObtuse,
+                options: ["$4\\text{ cm}$", "$12\\text{ cm}$", "$16\\text{ cm}$", "$24\\text{ cm}$"],
+                correct: 1, time: 75, topic: "Tính toán ngược độ dài trung tuyến",
+                hint: "$DG$ chiếm 2 phần ($8$cm). Vậy 1 phần là mấy cm? Tổng $DI$ gồm 3 phần.",
+                theory: "$DG = \\frac{2}{3}DI \\Rightarrow DI = \\frac{3}{2}DG$.",
+                solution: "$DG$ chiếm 2 phần nên 1 phần bằng $4$cm. Suy ra $DI$ (3 phần) bằng $3 \\cdot 4 = 12$cm. Phép tính: $DI = 8 \\cdot \\frac{3}{2} = 12\\text{ (cm)}$."
+            },
+            {
+                type: "mcq", level: "Thông hiểu",
+                question: "Mối liên hệ nào sau đây là **ĐÚNG** giữa khoảng cách $AG$ và $GM$?",
+                imageSVG: svgs.triangleScalene,
+                options: ["$AG = GM$", "$AG = 3GM$", "$AG = 2GM$", "$GM = 2AG$"],
+                correct: 2, time: 60, topic: "Tỉ lệ giữa các đoạn trên trung tuyến",
+                hint: "Đoạn $AG$ (2 phần) dài gấp mấy lần đoạn $GM$ (1 phần)?",
+                theory: "Vì $AG = \\frac{2}{3}AM$ và $GM = \\frac{1}{3}AM$ nên $AG = 2GM$.",
+                solution: "Đoạn thẳng từ đỉnh đến trọng tâm ($AG$) dài gấp đôi đoạn thẳng từ trọng tâm đến trung điểm ($GM$). Do đó **$AG = 2GM$**."
+            },
+            {
+                type: "mcq", level: "Thông hiểu",
+                question: "Gọi $G$ là trọng tâm của $\\Delta ABC$ với trung tuyến $AM$. Đẳng thức nào sau đây là đúng?",
+                options: ["$GM = \\frac{1}{2} AG$", "$GM = 2 AG$", "$AG = \\frac{1}{3} AM$", "$GM = \\frac{2}{3} AM$"],
+                correct: 0, time: 60, topic: "Tỉ lệ đoạn thẳng",
+                hint: "$AG$ chiếm 2 phần, $GM$ chiếm 1 phần. Vậy $GM$ bằng một nửa của $AG$.",
+                theory: "Trọng tâm chia trung tuyến thành 2 đoạn có tỉ lệ 2:1. Khoảng cách từ trọng tâm đến trung điểm bằng một nửa khoảng cách từ trọng tâm đến đỉnh.",
+                solution: "Vì $AG = 2GM$, suy ra $GM = \\frac{1}{2}AG$. Phương án đầu tiên là đúng."
+            },
+            {
+                type: "mcq", level: "Thông hiểu",
+                question: "Khẳng định nào sau đây là **SAI**?",
+                options: [
+                    "Trọng tâm của tam giác cách đều 3 đỉnh.",
+                    "Giao của 3 đường trung tuyến gọi là trọng tâm.",
+                    "Trọng tâm luôn nằm bên trong tam giác.",
+                    "Tam giác có 3 đường trung tuyến."
+                ],
+                correct: 0, time: 75, topic: "Phân biệt trọng tâm",
+                hint: "Điểm cách đều 3 đỉnh là tâm đường tròn ngoại tiếp (giao điểm 3 đường trung trực), không phải là trọng tâm.",
+                theory: "Trọng tâm là giao điểm 3 trung tuyến và tuân theo tỉ lệ 2:1. Tâm cách đều 3 đỉnh là tâm đường tròn ngoại tiếp.",
+                solution: "Khẳng định SAI là 'Trọng tâm cách đều 3 đỉnh'. Điểm cách đều 3 đỉnh là giao điểm của 3 đường trung trực."
+            },
+            {
+                type: "mcq", level: "Thông hiểu",
+                question: "Cho đoạn $AM$ là trung tuyến của $\\Delta ABC$. Điểm $K$ nằm trên đoạn $AM$ sao cho $AK = 2KM$. Điểm $K$ chính là:",
+                imageSVG: svgs.triangleScalene,
+                options: ["Trực tâm", "Trung điểm của AM", "Trọng tâm", "Tâm nội tiếp"],
+                correct: 2, time: 60, topic: "Dấu hiệu nhận biết trọng tâm",
+                hint: "Nếu $AK = 2KM$ nghĩa là $AK$ gấp đôi $KM$. Điều này chứng tỏ K chia $AM$ theo tỉ lệ 2:1.",
+                theory: "Nếu một điểm nằm trên trung tuyến và chia trung tuyến theo tỉ lệ 2:1 (kể từ đỉnh) thì đó là trọng tâm.",
+                solution: "Vì $K$ thuộc trung tuyến $AM$ và $AK = 2KM \\Rightarrow AK = \\frac{2}{3}AM$. Do đó $K$ chính là **Trọng tâm**."
+            },
+            // KHÓ: VẬN DỤNG & CHỨNG MINH (14-20)
+            {
+                type: "mcq", level: "Vận dụng",
+                question: "Cho tam giác $ABC$, hai trung tuyến $BD$ và $CE$ cắt nhau tại $G$. Trạm đo đạc ghi nhận khoảng cách từ đỉnh $B$ đến trọng tâm $G$ là $BG = 8\\text{ cm}$. Tính độ dài đường trung tuyến $BD$.",
+                imageSVG: svgs.triangle2MediansIsosceles,
+                options: ["$4\\text{ cm}$", "$12\\text{ cm}$", "$16\\text{ cm}$", "$24\\text{ cm}$"],
+                correct: 1, time: 60, topic: "Vận dụng tính toán độ dài",
+                hint: "Khoảng cách từ đỉnh đến trọng tâm ($BG$) chiếm 2 phần, còn toàn bộ trung tuyến ($BD$) chiếm 3 phần. Lấy $8$ chia $2$ rồi nhân $3$.",
+                theory: "Trọng tâm chia đường trung tuyến theo tỉ lệ 2:1, nghĩa là khoảng cách từ đỉnh đến trọng tâm bằng $\\frac{2}{3}$ độ dài đường trung tuyến đó.",
+                solution: "Ta có $BG = \\frac{2}{3}BD \\Rightarrow BD = BG \\cdot \\frac{3}{2} = 8 \\cdot \\frac{3}{2} = 12\\text{ (cm)}$."
+            },
+            {
+                type: "fill", level: "Vận dụng tính toán",
+                question: "Cho $\\Delta ABC$ có trung tuyến $AM$, trọng tâm $G$. Hệ thống ghi nhận tổng độ dài $AG + AM = 20\\text{ cm}$. Điền vào chỗ trống để tìm $AM$.\n\n* B1: Theo tính chất trọng tâm, $AG = $ [1] $\\cdot AM$.\n* B2: Suy ra $AG + AM = $ [1] $\\cdot AM + AM = $ [2] $\\cdot AM$.\n* B3: Vì tổng bằng $20\\text{ cm}$, suy ra $AM = $ [3] $\\text{ cm}$.",
+                imageSVG: svgs.triangleScalene,
+                blanks: [
+                    { id: 1, options: ["1/2", "1/3", "2/3"], correct: "2/3" },
+                    { id: 2, options: ["3/2", "4/3", "5/3"], correct: "5/3" },
+                    { id: 3, options: ["8", "12", "15"], correct: "12" }
+                ],
+                time: 120, topic: "Vận dụng tính chất tỉ lệ",
+                hint: "Thay $AG$ bằng $\\frac{2}{3} AM$ vào biểu thức tổng. Sau đó giải bài toán tìm $AM$ giống như bài toán tìm $x$.",
+                theory: "Tính chất trọng tâm: Khoảng cách từ đỉnh đến trọng tâm bằng $\\frac{2}{3}$ độ dài đường trung tuyến đi qua đỉnh đó.",
+                solution: "Bước 1: $AG = \\frac{2}{3}AM$. Bước 2: $AG + AM = \\frac{2}{3}AM + AM = \\frac{5}{3}AM$. Bước 3: $\\frac{5}{3}AM = 20 \\Rightarrow AM = 20 \\cdot \\frac{3}{5} = 12\\text{ cm}$."
+            },
+            {
+                type: "fill", level: "Chứng minh",
+                question: "Cho tam giác $ABC$, kẻ đường cao $AH$ từ $A$ xuống $BC$. Điền vào chỗ trống để chứng minh diện tích hai tam giác $ABM$ và $ACM$ bằng nhau ($S_{ABM} = S_{ACM}$).\n\n* Diện tích: $S_{ABM} = \\frac{1}{2} \\cdot AH \\cdot $ [1] \n* Diện tích: $S_{ACM} = \\frac{1}{2} \\cdot AH \\cdot $ [2] \n* Mà $M$ là trung điểm $BC$ nên [3] \n* Từ đó suy ra $S_{ABM} = S_{ACM}$.",
+                imageSVG: svgs.triangleScalene,
+                blanks: [
+                    { id: 1, options: ["AB", "AM", "BM"], correct: "BM" },
+                    { id: 2, options: ["AC", "AM", "CM"], correct: "CM" },
+                    { id: 3, options: ["AM chung", "BM = CM", "Góc B = Góc C"], correct: "BM = CM" }
+                ],
+                time: 120, topic: "Diện tích tam giác",
+                hint: "Hai tam giác $ABM$ và $ACM$ có chung chiều cao hạ từ A là $AH$. Đáy tương ứng của chúng nằm trên $BC$.",
+                theory: "Đường trung tuyến chia tam giác thành hai phần có diện tích bằng nhau.",
+                solution: "Hai tam giác có chung chiều cao $AH$ và hai đáy $BM = CM$ (do $M$ là trung điểm) nên diện tích bằng nhau."
+            },
+            {
+                type: "mcq", level: "Vận dụng hình học",
+                question: "Cho $\\Delta ABC$ có hai trung tuyến $AM$ và $BN$ cắt nhau tại $G$. Biết $AM = 9\\text{ cm}, BN = 12\\text{ cm}$. Tính tổng độ dài $AG + BG$.",
+                imageSVG: svgs.triangle2MediansIsosceles,
+                options: ["$14\\text{ cm}$", "$7\\text{ cm}$", "$15\\text{ cm}$", "$21\\text{ cm}$"],
+                correct: 0, time: 90, topic: "Suy luận tính toán",
+                hint: "Tính riêng biệt $AG = \\frac{2}{3}AM$ và $BG = \\frac{2}{3}BN$, sau đó cộng kết quả lại.",
+                theory: "Trọng tâm cách mỗi đỉnh bằng 2/3 độ dài đường trung tuyến tương ứng.",
+                solution: "$AG = \\frac{2}{3} \\cdot 9 = 6\\text{ cm}$. $BG = \\frac{2}{3} \\cdot 12 = 8\\text{ cm}$. Tổng $AG + BG = 6 + 8 = 14\\text{ cm}$."
+            },
+            {
+                type: "fill", level: "Chứng minh Nâng cao",
+                question: "Hoàn thành bài chứng minh: Tổng 3 trung tuyến lớn hơn $\\frac{3}{4}$ chu vi tam giác.\n* Gọi M là trung điểm BC, ta có $BC = 2 \\cdot $ [1] \n* BĐT tam giác $\\Delta GBC$: $GB + GC > $ [2] \n$\\Rightarrow GB + GC > 2 \\cdot GM$.\n* Tương tự với các tam giác khác và cộng lại, ta chứng minh được tổng 3 trung tuyến lớn hơn [3] chu vi tam giác.",
+                imageSVG: svgs.triangleScalene,
+                blanks: [
+                    { id: 1, options: ["GM", "BM", "AM"], correct: "BM" },
+                    { id: 2, options: ["BC", "BM", "GM"], correct: "BC" },
+                    { id: 3, options: ["1/2", "2/3", "3/4"], correct: "3/4" }
+                ],
+                time: 150, topic: "Bất đẳng thức tam giác",
+                hint: "Nhớ quy tắc: Trong một tam giác, tổng độ dài 2 cạnh luôn lớn hơn cạnh thứ 3. Xét tam giác $GBC$.",
+                theory: "Định lý nâng cao: Tổng độ dài 3 đường trung tuyến của tam giác luôn lớn hơn $\\frac{3}{4}$ chu vi tam giác đó.",
+                solution: "$M$ là trung điểm nên $BC = 2BM$. Xét $\\Delta GBC$ có $GB+GC>BC$. Áp dụng tương tự cho 3 đỉnh và cộng các bất đẳng thức lại sẽ ra $\\frac{3}{4}$ chu vi."
+            },
+            {
+                type: "mcq", level: "Vận dụng cao",
+                question: "Hai đường trung tuyến $BD, CE$ của $\\Delta ABC$ vuông góc với nhau tại trọng tâm $G$. Biết $BD=9\\text{cm}, CE=12\\text{cm}$. Độ dài cạnh $BC$ là:",
+                imageSVG: svgs.triangle2MediansPerp,
+                options: ["$15\\text{ cm}$", "$10\\text{ cm}$", "$7.5\\text{ cm}$", "$5\\text{ cm}$"],
+                correct: 1, time: 120, topic: "Pytago + Trọng tâm",
+                hint: "Tính $BG$ và $CG$ (bằng 2/3 độ dài trung tuyến tương ứng). Vì $BD \\perp CE$ tại $G$, $\\Delta BGC$ vuông tại $G$. Áp dụng định lý Pytago.",
+                theory: "$BG = \\frac{2}{3}BD$, $CG = \\frac{2}{3}CE$. Xét $\\Delta BGC$ vuông tại $G$, ta có $BC^2 = BG^2 + CG^2$.",
+                solution: "$BG = 6$ cm. $CG = 8$ cm. Xét $\\Delta BGC$ vuông tại $G$: $BC = \\sqrt{BG^2 + CG^2} = \\sqrt{6^2 + 8^2} = \\sqrt{100} = 10$ cm."
+            },
+            {
+                type: "mcq", level: "Thực tế",
+                question: "Ứng dụng thực tế: Bạn có một tấm bìa cứng hình tam giác đồng chất. Muốn tấm bìa này nằm lơ lửng, thăng bằng hoàn hảo trên đầu ngón tay, bạn phải đặt ngón tay vào điểm nào?",
+                options: ["Trực tâm", "Tâm ngoại tiếp", "Trọng tâm", "Giao điểm phân giác"],
+                correct: 2, time: 45, topic: "Ý nghĩa vật lý",
+                hint: "Điểm này được gọi là 'tâm khối lượng' trong vật lý học, nơi cân bằng trọng lực.",
+                theory: "Trọng tâm của một bản mỏng hình tam giác đồng chất chính là điểm cân bằng khối lượng của nó.",
+                solution: "**Trọng tâm** chính là 'tâm khối lượng' hay điểm cân bằng hoàn hảo của hình tam giác."
+            }
+        ];
+
+        // BIẾN TRẠNG THÁI
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let playerName = "";
+        let timerInterval;
+        let timeLeft = 0;
+        let wrongTopics = new Set();
+        let selectedAnswers = {};
+
+        // KHỞI ĐỘNG
+        function startGame() {
+            const nameInput = document.getElementById('player-name').value.trim();
+            if (nameInput === "") {
+                alert("Bạn cần nhập tên trước khi bắt đầu bài tập nhé!");
+                return;
+            }
+            playerName = nameInput;
+            document.getElementById('display-name').innerText = playerName;
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('flex');
+            
+            loadQuestion(currentQuestionIndex);
+        }
+
+        // TẢI CÂU HỎI
+        function loadQuestion(index) {
+            const q = questions[index];
+            selectedAnswers = {}; 
+            
+            document.getElementById('question-number').innerText = `Thử thách ${index + 1}/20: ${q.level}`;
+            document.getElementById('progress-bar').style.width = `${((index) / 20) * 100}%`;
+            
+            document.getElementById('hint-box').classList.add('hidden');
+            document.getElementById('hint-box').innerHTML = `<strong class="text-yellow-400 font-black tracking-widest uppercase">Gợi ý:</strong> ${q.hint}`;
+
+            const qText = document.getElementById('question-text');
+            const imgContainer = document.getElementById('image-container');
+            const optContainer = document.getElementById('options-container');
+            
+            optContainer.innerHTML = '';
+
+            // Render SVG nếu có
+            if (q.imageSVG) {
+                imgContainer.innerHTML = q.imageSVG;
+                imgContainer.classList.remove('hidden');
+            } else {
+                imgContainer.classList.add('hidden');
+            }
+
+            // Render Input/Select
+            if (q.type === 'mcq') {
+                qText.innerHTML = q.question.replace(/\n/g, '<br>');
+                q.options.forEach((opt, i) => {
+                    const id = `opt_${i}`;
+                    const div = document.createElement('div');
+                    div.className = 'relative w-full';
+                    div.innerHTML = `
+                        <input type="radio" name="answer" id="${id}" value="${i}" class="hidden">
+                        <label for="${id}" class="option-label flex items-center w-full p-4 rounded-xl cursor-pointer font-bold text-lg">
+                            <span class="inline-flex items-center justify-center w-8 h-8 bg-slate-800 rounded-full mr-4 text-sm font-black border border-slate-600">${String.fromCharCode(65 + i)}</span>
+                            ${opt}
+                        </label>
+                    `;
+                    optContainer.appendChild(div);
+                });
+            } else if (q.type === 'fill') {
+                let htmlText = q.question.replace(/\n/g, '<br><br>');
+                q.blanks.forEach(blank => {
+                    let selectHtml = `<select id="blank_${blank.id}" class="select-blank" onchange="updateFillAnswer(${blank.id}, this.value)">
+                        <option value="" disabled selected>-- Chọn --</option>`;
+                    blank.options.forEach(opt => {
+                        selectHtml += `<option value="${opt}">${opt}</option>`;
+                    });
+                    selectHtml += `</select>`;
+                    htmlText = htmlText.replace(`[${blank.id}]`, selectHtml);
+                });
+                qText.innerHTML = htmlText;
+            }
+
+            MathJax.typesetPromise([document.getElementById('game-screen')]).then(() => {
+                startTimer(q.time);
+            });
+        }
+
+        function updateFillAnswer(id, value) { selectedAnswers[id] = value; }
+
+        function toggleHint() {
+            const hintBox = document.getElementById('hint-box');
+            hintBox.classList.toggle('hidden');
+        }
+
+        // BỘ ĐẾM
+        function startTimer(seconds) {
+            clearInterval(timerInterval);
+            timeLeft = seconds;
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    checkAnswer(true); 
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('display-timer');
+            timerEl.innerText = `${timeLeft}s`;
+            if (timeLeft <= 10) { timerEl.classList.add('timer-danger'); } 
+            else { timerEl.classList.remove('timer-danger'); }
+        }
+
+        // KIỂM TRA ĐÁP ÁN
+        function checkAnswer(isTimeOut = false) {
+            clearInterval(timerInterval);
+            const q = questions[currentQuestionIndex];
+            let isCorrect = false;
+            let answered = false;
+
+            if (q.type === 'mcq') {
+                const selected = document.querySelector('input[name="answer"]:checked');
+                if (selected) {
+                    answered = true;
+                    if (parseInt(selected.value) === q.correct) isCorrect = true;
+                }
+            } else if (q.type === 'fill') {
+                let allCorrect = true;
+                let anyAnswered = false;
+                q.blanks.forEach(blank => {
+                    if (selectedAnswers[blank.id]) anyAnswered = true;
+                    if (selectedAnswers[blank.id] !== blank.correct) allCorrect = false;
+                });
+                if (anyAnswered && Object.keys(selectedAnswers).length === q.blanks.length) answered = true;
+                if (answered && allCorrect) isCorrect = true;
+            }
+
+            if (!answered && !isTimeOut) {
+                alert("Vui lòng chọn hoặc điền đầy đủ đáp án trước khi Chốt nhé!");
+                startTimer(timeLeft);
+                return;
+            }
+
+            if (isCorrect) { score += 1; } 
+            else { score -= 1; wrongTopics.add(q.topic); }
+            
+            document.getElementById('display-score').innerText = score;
+            showFeedbackModal(isCorrect, isTimeOut, q);
+        }
+
+        // MODAL KẾT QUẢ
+        function showFeedbackModal(isCorrect, isTimeOut, q) {
+            const modal = document.getElementById('feedback-modal');
+            const iconEl = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const msgEl = document.getElementById('feedback-message');
+            const solutionEl = document.getElementById('feedback-solution');
+            const theoryEl = document.getElementById('feedback-theory');
+
+            modal.classList.remove('hidden');
+
+            if (isTimeOut) {
+                iconEl.innerHTML = '⏳';
+                iconEl.className = 'text-6xl mb-2 animate-bounce glow-text text-red-500';
+                titleEl.innerText = "Hết Thời Gian!";
+                titleEl.className = 'text-3xl font-black text-center mb-2 text-red-500 glow-text uppercase';
+                msgEl.innerText = "-1 Điểm XP. Hãy xem kỹ lời giải!";
+                msgEl.className = "text-center text-red-400 mb-6 text-lg font-bold relative z-10";
+            } else if (isCorrect) {
+                iconEl.innerHTML = `<svg class="w-20 h-20 mx-auto text-green-400 drop-shadow-[0_0_15px_rgba(74,222,128,0.8)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                iconEl.className = 'mb-2 animate-bounce';
+                titleEl.innerText = "Chính Xác!";
+                titleEl.className = 'text-3xl font-black text-center mb-2 text-green-400 glow-text uppercase';
+                msgEl.innerText = "+1 Điểm XP thành công!";
+                msgEl.className = "text-center text-green-400 mb-6 text-lg font-bold relative z-10";
+            } else {
+                iconEl.innerHTML = `<svg class="w-20 h-20 mx-auto text-red-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.8)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                iconEl.className = 'mb-2';
+                titleEl.innerText = "Sai Mất Rồi!";
+                titleEl.className = 'text-3xl font-black text-center mb-2 text-red-500 glow-text uppercase';
+                msgEl.innerText = "Trừ 1 Điểm XP. Không sao, hãy đọc kỹ lời giải.";
+                msgEl.className = "text-center text-red-400 mb-6 text-lg font-bold relative z-10";
+            }
+
+            solutionEl.innerHTML = q.solution.replace(/\n/g, '<br>');
+            theoryEl.innerHTML = q.theory;
+
+            MathJax.typesetPromise([modal]);
+        }
+
+        function nextQuestion() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) { loadQuestion(currentQuestionIndex); } 
+            else { showEndScreen(); }
+        }
+
+        // TẠO PHÁO GIẤY
+        function triggerConfetti() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+
+            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) { return clearInterval(interval); }
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        // MÀN HÌNH KẾT THÚC
+        function showEndScreen() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            
+            const endScreen = document.getElementById('end-screen');
+            endScreen.classList.remove('hidden');
+            endScreen.classList.add('flex');
+
+            document.getElementById('final-score').innerText = score;
+
+            let greeting = "";
+            const badgeContainer = document.getElementById('badge-container');
+            
+            if (score > 18) {
+                greeting = `Xuất sắc, ${playerName}! Nền tảng Toán học của bạn rất vững chắc.`;
+                badgeContainer.innerHTML = `<span class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-red-500 animate-pulse uppercase tracking-widest glow-text">🌟 HUY HIỆU VÀNG 🌟</span>`;
+                triggerConfetti(); // Bắn pháo giấy
+            } else if (score >= 10) {
+                greeting = `Khá lắm ${playerName}! Hãy cố gắng luyện tập thêm nhé.`;
+            } else {
+                greeting = `Cố lên ${playerName}! Bạn cần ôn tập thật kỹ lý thuyết trong SGK.`;
+            }
+            document.getElementById('end-greeting').innerText = greeting;
+
+            const reviewSection = document.getElementById('review-section');
+            const wrongList = document.getElementById('wrong-topics-list');
+            if (wrongTopics.size > 0) {
+                wrongList.innerHTML = '';
+                wrongTopics.forEach(topic => {
+                    const li = document.createElement('li');
+                    li.innerText = topic;
+                    wrongList.appendChild(li);
+                });
+            } else {
+                reviewSection.innerHTML = `<p class="text-green-400 font-bold text-center uppercase tracking-widest text-lg glow-text">Tuyệt đối! Không có lỗi sai nào!</p>`;
+                reviewSection.className = "w-full bg-slate-900 border border-green-500/50 p-6 rounded-2xl mb-8";
+            }
+        }
+    </script>
+</body>
+</html>
